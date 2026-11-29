@@ -109,3 +109,7 @@ Ayrıntılar `docs/guvenlik-raporu.md` dosyasında. ZAP raporları ve test çık
 - Kartlara yorum ve dosya ekleme yok.
 - Değişiklikler diğer kullanıcılara anlık gitmiyor, sayfanın yenilenmesi gerekiyor.
 - Otomatik birim testleri yazılmadı, testler manuel ve Postman üzerinden.
+
+## Lisans
+
+MIT

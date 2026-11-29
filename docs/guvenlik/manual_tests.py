@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""TaskFlow manuel güvenlik testleri. Backend http://localhost:4000 çalışıyor olmalı."""
+# taskflow manuel guvenlik testleri, backend http://localhost:4000 adresinde calisiyor olmali
 import json, hmac, hashlib, base64, time, urllib.request, urllib.error
 
 API = "http://localhost:4000"
@@ -18,7 +18,7 @@ def make_token(payload, alg="HS256", secret=SECRET, tamper=False):
     sig = hmac.new(secret, signing_input, hashlib.sha256).digest()
     token = f"{h}.{p}.{b64url(sig)}"
     if tamper:
-        # payload'ı bozup imzayı olduğu gibi bırak -> imza doğrulaması başarısız olmalı
+        # payload'i bozup imzayi oldugu gibi birakiyorum, imza dogrulamasi basarisiz olmali
         payload2 = dict(payload); payload2["id"] = 9999
         p2 = b64url(json.dumps(payload2, separators=(",", ":")).encode())
         token = f"{h}.{p2}.{b64url(sig)}"
@@ -62,10 +62,10 @@ print("="*70)
 print("TASKFLOW MANUEL GUVENLIK TESTLERI")
 print("="*70 + "\n")
 
-# Kullanıcılar
+# kullanicilar
 umut = login("umut@taskflow.dev", "demo1234")      # admin (board 1)
 elif_ = login("elif@taskflow.dev", "demo1234")     # member (board 1)
-# Dışarıdan kullanıcı (board 1 üyesi DEĞİL)
+# disaridan kullanici, board 1 uyesi degil
 req("POST", "/api/auth/register", body={"name": "Disari Biri", "email": "disari@taskflow.dev", "password": "disari123"})
 disari = login("disari@taskflow.dev", "disari123")
 print(f"Token'lar alindi: umut={bool(umut)} elif={bool(elif_)} disari={bool(disari)}\n")
@@ -103,7 +103,7 @@ s,b,_ = req("POST","/api/lists/1/cards", token=umut, body={"title": sqli_title})
 # cards tablosu hala duruyor mu?
 s2,b2,_ = req("GET","/api/lists/1/cards", token=umut)
 check(16, "SQLi kart basligina (parametreli sorgu literal saklamali)", "kart olusur, tablo durur", s, b, s==201 and s2==200)
-# XSS payload'lı kart
+# xss payload'li kart
 xss = "<script>alert('xss')</script>"
 s,b,_ = req("POST","/api/lists/1/cards", token=umut, body={"title": xss}); check(17, "XSS payload'li kart olusturma (render arayuzde kontrol edilir)", "201 (React escape eder)", s, b, s==201)
 # position negatif
