@@ -124,7 +124,7 @@ print(f"[19] Guvenlik basliklari:\n     X-Powered-By: {xpb}\n     Content-Securi
 check(19, "Guvenlik basliklari (CSP/XFO/XCTO/HSTS) mevcut mu", "hepsi olmali", "eksik" if not (csp and xfo and xcto) else "var", "", bool(csp and xfo and xcto))
 check(20, f"X-Powered-By surum sizintisi = {xpb}", "olmamali", "sizinti" if xpb else "yok", str(xpb), not xpb)
 check(21, f"CORS Access-Control-Allow-Origin = {aco}", "* olmamali (whitelist)", aco or "yok", "", aco not in ("*",))
-# Hata / stack trace sizintisi (bozuk JSON govde)
+# hata / stack trace sizintisi (bozuk json govde)
 s,b,_ = req("POST","/api/auth/login", raw_body="{bozuk json")
 leaks_stack = ("at " in b and (".js:" in b or "\\" in b)) or "stack" in b.lower()
 check(22, "Hata yanitinda stack trace sizintisi (bozuk JSON)", "stack sizmamali", "stack sizdi" if leaks_stack else "temiz", b[:80], not leaks_stack)
