@@ -11,8 +11,7 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # schema.sql ve seed.sql konteyner ilk kez ayağa kalkarken otomatik çalışır.
-      # (Bu klasör yalnızca ilk oluşturmada, pgdata volume'u boşken işlenir.)
+      # schema.sql ve seed.sql sadece ilk acilista, pgdata volume'u bosken calisiyor
       - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
     healthcheck:

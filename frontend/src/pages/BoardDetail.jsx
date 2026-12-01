@@ -232,7 +232,7 @@ export default function BoardDetail() {
     <div className="flex h-full flex-col bg-slate-100">
       <Navbar />
 
-      {/* Board başlığı ve aksiyonlar */}
+      {/* board basligi ve butonlar */}
       <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/boards')} className="text-sm text-slate-500 hover:text-slate-800">
@@ -266,7 +266,7 @@ export default function BoardDetail() {
         <div className="bg-red-50 px-4 py-1 text-sm text-red-700">{error}</div>
       )}
 
-      {/* Kanban alanı — sürükle-bırak */}
+      {/* kanban alani, surukle birak */}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -288,7 +288,7 @@ export default function BoardDetail() {
             />
           ))}
 
-          {/* Yeni liste ekle */}
+          {/* yeni liste ekle */}
           <div className="w-72 flex-shrink-0">
             {addingList ? (
               <form onSubmit={addList} className="rounded-lg bg-slate-200/70 p-2">
@@ -323,7 +323,7 @@ export default function BoardDetail() {
           </div>
         </main>
 
-        {/* Sürüklenen kartın önizlemesi */}
+        {/* suruklenen kartin onizlemesi */}
         <DragOverlay>
           {activeCard ? (
             <CardItem card={activeCard} labelsById={labelsById} membersById={membersById} canEdit={false} />
@@ -341,7 +341,7 @@ export default function BoardDetail() {
         />
       )}
 
-      {/* Silme onayı — window.confirm yerine uygulama içi pencere */}
+      {/* silme onayi, window.confirm yerine uygulama ici pencere */}
       <ConfirmDialog
         open={Boolean(confirmState)}
         title={confirmState?.title}

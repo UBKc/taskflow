@@ -1,10 +1,6 @@
--- ============================================================
--- TaskFlow — Veritabanı Şeması (PostgreSQL)
--- Tüm CREATE TABLE ifadeleri bu dosyadadır.
--- docker-compose ilk kez ayağa kalkarken otomatik çalıştırılır.
--- ============================================================
+-- taskflow veritabani semasi (postgresql), docker-compose ilk acilista bunu calistiriyor
 
--- Tekrarlı kurulumlarda temiz başlangıç için (bağımlılık sırasına dikkat).
+-- tekrar kurulumda temiz baslasin diye bagimlilik sirasiyla siliyorum
 DROP TABLE IF EXISTS card_labels CASCADE;
 DROP TABLE IF EXISTS labels CASCADE;
 DROP TABLE IF EXISTS cards CASCADE;
@@ -13,9 +9,7 @@ DROP TABLE IF EXISTS board_members CASCADE;
 DROP TABLE IF EXISTS boards CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- ------------------------------------------------------------
--- users: uygulama kullanıcıları
--- ------------------------------------------------------------
+-- users: uygulama kullanicilari
 CREATE TABLE users (
     id            SERIAL PRIMARY KEY,
     name          VARCHAR(100)  NOT NULL,
@@ -24,9 +18,7 @@ CREATE TABLE users (
     created_at    TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
 
--- ------------------------------------------------------------
--- boards: kanban panoları
--- ------------------------------------------------------------
+-- boards: kanban panolari
 CREATE TABLE boards (
     id         SERIAL PRIMARY KEY,
     name       VARCHAR(150) NOT NULL,
@@ -34,10 +26,7 @@ CREATE TABLE boards (
     created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- ------------------------------------------------------------
--- board_members: kullanıcı <-> board (many-to-many) + rol
--- role: 'admin' (board sahibi/yönetici) veya 'member' (davetli üye)
--- ------------------------------------------------------------
+-- board_members: kullanici <-> board, rol 'admin' (sahip ya da yonetici) veya 'member' (davetli uye)
 CREATE TABLE board_members (
     board_id INTEGER     NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
     user_id  INTEGER     NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
@@ -46,10 +35,7 @@ CREATE TABLE board_members (
     PRIMARY KEY (board_id, user_id)
 );
 
--- ------------------------------------------------------------
--- lists: board içindeki listeler (ör. Yapılacak / Yapılıyor / Bitti)
--- position: liste sırası (soldan sağa)
--- ------------------------------------------------------------
+-- lists: board icindeki listeler (yapilacak / yapiliyor / bitti gibi), position soldan saga sira
 CREATE TABLE lists (
     id       SERIAL PRIMARY KEY,
     board_id INTEGER      NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
@@ -57,11 +43,7 @@ CREATE TABLE lists (
     position INTEGER      NOT NULL DEFAULT 0
 );
 
--- ------------------------------------------------------------
--- cards: liste içindeki kartlar (görevler)
--- position: liste içi sıra (yukarıdan aşağıya)
--- assigned_to: karta atanan kullanıcı (silinirse NULL olur)
--- ------------------------------------------------------------
+-- cards: listedeki kartlar, position yukaridan asagi sira, atanan kullanici silinirse assigned_to null oluyor
 CREATE TABLE cards (
     id          SERIAL PRIMARY KEY,
     list_id     INTEGER      NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
@@ -73,28 +55,22 @@ CREATE TABLE cards (
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- ------------------------------------------------------------
--- labels: board'a özel etiketler
--- ------------------------------------------------------------
+-- labels: board'a ozel etiketler
 CREATE TABLE labels (
     id       SERIAL PRIMARY KEY,
     board_id INTEGER     NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
     name     VARCHAR(50) NOT NULL,
-    color    VARCHAR(20) NOT NULL          -- ör. '#61bd4f'
+    color    VARCHAR(20) NOT NULL          -- orn. '#61bd4f'
 );
 
--- ------------------------------------------------------------
--- card_labels: kart <-> label (many-to-many)
--- ------------------------------------------------------------
+-- card_labels: kart <-> etiket
 CREATE TABLE card_labels (
     card_id  INTEGER NOT NULL REFERENCES cards(id)  ON DELETE CASCADE,
     label_id INTEGER NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
     PRIMARY KEY (card_id, label_id)
 );
 
--- ------------------------------------------------------------
--- Sık kullanılan yabancı anahtar aramaları için indeksler
--- ------------------------------------------------------------
+-- sik kullanilan yabanci anahtar aramalari icin indeksler
 CREATE INDEX idx_boards_owner        ON boards(owner_id);
 CREATE INDEX idx_board_members_user  ON board_members(user_id);
 CREATE INDEX idx_lists_board         ON lists(board_id);

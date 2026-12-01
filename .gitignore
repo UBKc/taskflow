@@ -1,27 +1,27 @@
-# Dependencies
+# bagimliliklar
 node_modules/
 **/node_modules/
 
-# Environment
+# ortam degiskenleri
 .env
 **/.env
 !.env.example
 
-# Build output
+# derleme ciktilari
 dist/
 build/
 frontend/dist/
 
-# Logs
+# loglar
 *.log
 npm-debug.log*
 logs/
 
-# Editor / OS
+# editor / isletim sistemi
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Postgres volume (if bind-mounted locally)
+# postgres volume (yerelde baglanirsa)
 pgdata/

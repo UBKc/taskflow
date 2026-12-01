@@ -1,10 +1,6 @@
 import swaggerJSDoc from 'swagger-jsdoc';
 
-/**
- * Swagger / OpenAPI yapılandırması.
- * Yollar (paths) route dosyalarındaki @openapi JSDoc bloklarından taranır.
- * Ortak şemalar ve örnekler burada tanımlanır.
- */
+// yollar route dosyalarindaki @openapi bloklarindan geliyor, ortak semalar burada
 const definition = {
   openapi: '3.0.3',
   info: {
