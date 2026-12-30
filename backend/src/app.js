@@ -30,7 +30,7 @@ app.use(
   })
 );
 
-// sadece frontend origin'i (ilk surumde * idi, zap taramasinda cikti)
+// sadece frontend origin'i (ilk surumde * idi, manuel testte cikti)
 const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
 app.use(cors({ origin: corsOrigin }));
 

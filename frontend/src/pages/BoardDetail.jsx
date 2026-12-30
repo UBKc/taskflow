@@ -148,15 +148,23 @@ export default function BoardDetail() {
   const addList = async (e) => {
     e.preventDefault();
     if (!newListTitle.trim()) return;
-    await api.post(`/api/boards/${id}/lists`, { title: newListTitle.trim() });
-    setNewListTitle('');
-    setAddingList(false);
-    load();
+    try {
+      await api.post(`/api/boards/${id}/lists`, { title: newListTitle.trim() });
+      setNewListTitle('');
+      setAddingList(false);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Liste eklenemedi.');
+    }
   };
 
   const addCard = async (listId, title) => {
-    await api.post(`/api/lists/${listId}/cards`, { title });
-    load();
+    try {
+      await api.post(`/api/lists/${listId}/cards`, { title });
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Kart eklenemedi.');
+    }
   };
 
   const deleteCard = (card) => {

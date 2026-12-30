@@ -5,11 +5,13 @@ import { asyncHandler } from '../middleware/errorHandler.js';
 
 const SALT_ROUNDS = 10;
 
+const doluMetin = (v) => typeof v === 'string' && v !== '';
+
 // POST /api/auth/register
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body || {};
 
-  if (!name || !email || !password) {
+  if (![name, email, password].every(doluMetin)) {
     return res.status(400).json({ error: 'name, email ve password alanları zorunludur.' });
   }
   if (password.length < 6) {
@@ -40,7 +42,7 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (![email, password].every(doluMetin)) {
     return res.status(400).json({ error: 'email ve password alanları zorunludur.' });
   }
 

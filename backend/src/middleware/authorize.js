@@ -2,7 +2,7 @@ import { query } from '../db/pool.js';
 
 // board id'sini istegin turune gore buluyor: board, list (liste uzerinden) ya da card (kart -> liste -> board)
 // gecersiz id veritabanina gitmesin
-const toId = (v) => {
+export const toId = (v) => {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : null;
 };

@@ -1,6 +1,6 @@
 # TaskFlow – Kanban Görev Takip Uygulaması
 
-*Trello-like Kanban app (React, Express, PostgreSQL, JWT) with role-based boards and drag & drop. Security-tested with OWASP ZAP and 23 manual tests; all high, medium and low risk findings were fixed.*
+*Trello-like Kanban app (React, Express, PostgreSQL, JWT) with role-based boards and drag & drop. Security-tested with OWASP ZAP and 23 manual tests; the final ZAP scan has no high, medium or low risk alerts, one low-risk finding (user enumeration on register) is accepted and documented.*
 
 Trello benzeri bir görev takip uygulaması. Kullanıcı pano oluşturuyor, panoya liste (Yapılacak / Yapılıyor / Bitti gibi) ve listelere kart ekliyor, kartları sürükle-bırak ile listeler arasında taşıyor. Panoya e-postayla başka kullanıcılar davet edilebiliyor, her üyenin rolü (yönetici / üye) var.
 
@@ -36,7 +36,7 @@ Veritabanı şeması `schema.sql` içinde, ER diyagramı:
 
 ## Kurulum
 
-Node.js 18+ ve PostgreSQL gerekiyor. Docker varsa veritabanı tek komutla kalkıyor:
+Node.js 20+ ve PostgreSQL gerekiyor. Docker varsa veritabanı tek komutla kalkıyor:
 
 ```
 cp .env.example .env
@@ -49,7 +49,7 @@ Backend:
 
 ```
 cd backend
-cp .env.example .env
+cp .env.example .env      # JWT_SECRET'i kendi anahtarınla değiştir
 npm install
 npm run dev
 ```

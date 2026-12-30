@@ -43,7 +43,7 @@ Test edilen başlıklar:
   doğrulaması, SQL injection ve XSS testlerinin tamamı ilk durumda bile güvenli sonuç verdi.
 - Tespit edilen açıkların tamamı kapatıldı; **kullanıcı numaralandırma (kayıt)** düşük risk
   olarak kabul edilip rate-limiting ile hafifletildi.
-- Düzeltme sonrası: manuel testlerde **21/23 güvenli**, ZAP taramasında **0 Yüksek / 0 Orta / 0 Düşük**.
+- Düzeltme sonrası: manuel testlerde **21/23 güvenli** (kalan ikisi #9 ve #15, bkz. Bölüm 7), ZAP taramasında **0 Yüksek / 0 Orta / 0 Düşük**.
 
 ## 4. Bulgular Tablosu
 
@@ -85,7 +85,7 @@ scan adımlarıyla yapıldı (26 uç nokta tarandı, ~6000+ istek).
 | Yüksek (High) | 0 | 0 |
 | Orta (Medium) | **1** (CSP: Failure to Define Directive with No Fallback) | **0** |
 | Düşük (Low) | 0 | 0 |
-| Bilgilendirme (Informational) | 2 tip (User Agent Fuzzer, Authentication Request Identified) | 2 tip |
+| Bilgilendirme (Informational) | 2 tip (User Agent Fuzzer, Authentication Request Identified) | 1 tip (Authentication Request Identified) |
 
 Orta seviyeli tek bulgu (CSP direktif eksikliği), `/api-docs` yönlendirmesinin tam CSP
 başlığı taşıyacak şekilde düzeltilmesiyle kapatıldı (bkz. Bölüm 6, madde 8).
@@ -113,7 +113,9 @@ güçlü ve rastgele bir değerle değiştirilmelidir.)
 
 Tüm düzeltmelerden sonra manuel test paketi ve ZAP taraması tekrar çalıştırıldı:
 
-- Manuel: **21/23 güvenli** (kalan #9 kabul edilen düşük risk).
+- Manuel: **21/23 güvenli**. Kalan #9 kabul edilen düşük risk. #15'te (SQL injection ile giriş
+  denemesi) istek rate-limit'e takıldığı için beklenen 401 yerine 429 döndü, giriş yapılamadı;
+  aynı istek Newman çıktısında 401 dönüyor.
 - Güvenlik başlıkları, CORS, hata sadeleştirme, rate-limit, girdi doğrulama: hepsi doğrulandı.
 - ZAP: **0 Yüksek / 0 Orta / 0 Düşük**.
 

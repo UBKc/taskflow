@@ -61,7 +61,7 @@ router.post('/register', authLimiter, register);
  *             required: [email, password]
  *             properties:
  *               email: { type: string, example: umut@taskflow.dev }
- *               password: { type: string, example: password123 }
+ *               password: { type: string, example: demo1234 }
  *     responses:
  *       200:
  *         description: Giriş başarılı

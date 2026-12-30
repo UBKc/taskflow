@@ -1,5 +1,6 @@
 import { query } from '../db/pool.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { toId } from '../middleware/authorize.js';
 
 // GET /api/boards/:boardId/lists
 export const getLists = asyncHandler(async (req, res) => {
@@ -13,7 +14,7 @@ export const getLists = asyncHandler(async (req, res) => {
 // POST /api/boards/:boardId/lists - position yoksa sona ekleniyor
 export const createList = asyncHandler(async (req, res) => {
   const { title, position } = req.body || {};
-  if (!title || !title.trim()) {
+  if (typeof title !== 'string' || !title.trim()) {
     return res.status(400).json({ error: 'title alanı zorunludur.' });
   }
 
@@ -35,7 +36,7 @@ export const createList = asyncHandler(async (req, res) => {
 
 // PUT /api/boards/:boardId/lists/:listId
 export const updateList = asyncHandler(async (req, res) => {
-  const listId = Number(req.params.listId);
+  const listId = toId(req.params.listId);
   const { title, position } = req.body || {};
 
   if (title === undefined && position === undefined) {
@@ -59,7 +60,7 @@ export const updateList = asyncHandler(async (req, res) => {
 
 // DELETE /api/boards/:boardId/lists/:listId
 export const deleteList = asyncHandler(async (req, res) => {
-  const listId = Number(req.params.listId);
+  const listId = toId(req.params.listId);
   const result = await query(
     'DELETE FROM lists WHERE id = $1 AND board_id = $2 RETURNING id',
     [listId, req.boardId]

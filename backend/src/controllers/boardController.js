@@ -1,5 +1,6 @@
 import { pool, query } from '../db/pool.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { toId } from '../middleware/authorize.js';
 
 // GET /api/boards - kullanicinin uye oldugu board'lar
 export const listBoards = asyncHandler(async (req, res) => {
@@ -91,7 +92,7 @@ export const getBoard = asyncHandler(async (req, res) => {
 // POST /api/boards - olusturan kisi admin olarak ekleniyor
 export const createBoard = asyncHandler(async (req, res) => {
   const { name } = req.body || {};
-  if (!name || !name.trim()) {
+  if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'name alanı zorunludur.' });
   }
 
@@ -123,7 +124,7 @@ export const createBoard = asyncHandler(async (req, res) => {
 // PUT /api/boards/:id (admin)
 export const updateBoard = asyncHandler(async (req, res) => {
   const { name } = req.body || {};
-  if (!name || !name.trim()) {
+  if (typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'name alanı zorunludur.' });
   }
 
@@ -174,7 +175,7 @@ export const addMember = asyncHandler(async (req, res) => {
 
 // DELETE /api/boards/:id/members/:userId (admin)
 export const removeMember = asyncHandler(async (req, res) => {
-  const userId = Number(req.params.userId);
+  const userId = toId(req.params.userId);
 
   // board sahibi cikarilamaz
   const boardRes = await query('SELECT owner_id FROM boards WHERE id = $1', [req.boardId]);

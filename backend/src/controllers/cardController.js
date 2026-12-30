@@ -1,5 +1,6 @@
 import { pool, query } from '../db/pool.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { toId } from '../middleware/authorize.js';
 
 async function getCardLabelIds(cardId) {
   const r = await query('SELECT label_id FROM card_labels WHERE card_id = $1', [cardId]);
@@ -39,7 +40,7 @@ export const createCard = asyncHandler(async (req, res) => {
   const listId = Number(req.params.listId);
   const { title, description = null, position, due_date = null, assigned_to = null } = req.body || {};
 
-  if (!title || !title.trim()) {
+  if (typeof title !== 'string' || !title.trim()) {
     return res.status(400).json({ error: 'title alanı zorunludur.' });
   }
 
@@ -76,7 +77,7 @@ export const createCard = asyncHandler(async (req, res) => {
 // PUT /api/lists/:listId/cards/:cardId
 export const updateCard = asyncHandler(async (req, res) => {
   const listId = Number(req.params.listId);
-  const cardId = Number(req.params.cardId);
+  const cardId = toId(req.params.cardId);
   const { title, description, position, due_date, assigned_to } = req.body || {};
 
   if (assigned_to) {
@@ -119,15 +120,35 @@ export const updateCard = asyncHandler(async (req, res) => {
 // DELETE /api/lists/:listId/cards/:cardId
 export const deleteCard = asyncHandler(async (req, res) => {
   const listId = Number(req.params.listId);
-  const cardId = Number(req.params.cardId);
-  const result = await query(
-    'DELETE FROM cards WHERE id = $1 AND list_id = $2 RETURNING id',
-    [cardId, listId]
-  );
-  if (result.rows.length === 0) {
-    return res.status(404).json({ error: 'Kart bulunamadı.' });
+  const cardId = toId(req.params.cardId);
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const result = await client.query(
+      'DELETE FROM cards WHERE id = $1 AND list_id = $2 RETURNING position',
+      [cardId, listId]
+    );
+    if (result.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Kart bulunamadı.' });
+    }
+
+    // alttaki kartlari yukari kaydir, yoksa sirada bosluk kaliyor ve tasima yanlis yere dusuyor
+    await client.query(
+      'UPDATE cards SET position = position - 1 WHERE list_id = $1 AND position > $2',
+      [listId, result.rows[0].position]
+    );
+
+    await client.query('COMMIT');
+    res.status(204).send();
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
-  res.status(204).send();
 });
 
 // PATCH /api/cards/:id/move  body: { list_id, position }
@@ -220,7 +241,7 @@ export const addLabelToCard = asyncHandler(async (req, res) => {
 // DELETE /api/cards/:id/labels/:labelId
 export const removeLabelFromCard = asyncHandler(async (req, res) => {
   const cardId = Number(req.params.id);
-  const labelId = Number(req.params.labelId);
+  const labelId = toId(req.params.labelId);
 
   const result = await query(
     'DELETE FROM card_labels WHERE card_id = $1 AND label_id = $2 RETURNING label_id',

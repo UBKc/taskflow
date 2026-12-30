@@ -1,4 +1,4 @@
--- demo verisi: 3 kullanici, 1 board, 3 liste, 9 kart, 4 etiket (ekran goruntusu ve api testleri icin)
+-- demo verisi: 3 kullanici, 1 board, 3 liste, 10 kart, 4 etiket (ekran goruntusu ve api testleri icin)
 -- girisler (ucunun de sifresi demo1234, bcrypt ile hashli):
 --   umut@taskflow.dev   / demo1234   -> board sahibi (admin)
 --   elif@taskflow.dev   / demo1234   -> davetli uye (member)
